@@ -1,0 +1,11 @@
+# data
+*.csv
+*.xlsx
+*.parquet
+data/
+# secrets / env
+.env
+*.pem
+# python / jupyter
+__pycache__/
+.ipynb_checkpoints/
