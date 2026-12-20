@@ -1,0 +1,122 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./secrets/**)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.pfx)",
+      "Read(./**/credentials.json)",
+      "Read(./**/service-account*.json)",
+      "Read(./.sfdx/**)",
+      "Read(./.sf/**)",
+      "Read(./**/authUrl*.txt)",
+      "Read(./node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./build/**)",
+      "Read(./coverage/**)",
+      "Read(./**/*.log)",
+      "Read(./**/*.sqlite)",
+      "Read(./**/*.db)",
+      "Read(./**/*.mdf)",
+      "Read(./**/*.ldf)",
+      "Read(./**/*.bak)",
+      "Read(./**/*.bacpac)",
+      "Read(./data/exports/**)",
+
+      "Read(./**/.ipynb_checkpoints/**)",
+      "Read(./**/*.csv)",
+      "Read(./**/*.parquet)",
+      "Read(./**/*.pkl)",
+      "Read(./**/*.pickle)",
+      "Read(./**/*.feather)",
+      "Read(./**/*.xlsx)",
+
+      "Bash(*.ipynb*)",
+      "Bash(jupyter *)",
+      "Bash(jupyter-nbconvert *)",
+      "Bash(jupyter-execute *)",
+      "Bash(papermill *)",
+      "Bash(ipython *)",
+      "Bash(ipython)",
+      "Bash(voila *)",
+      "Bash(python* *sqlalchemy*)",
+      "Bash(python* *pyodbc*)",
+      "Bash(python* *read_sql*)",
+      "Bash(python* *create_engine*)",
+
+      "Bash(sqlcmd *)",
+      "Bash(sqlcmd)",
+      "Bash(bcp *)",
+      "Bash(Invoke-Sqlcmd *)",
+      "Bash(pwsh *Invoke-Sqlcmd*)",
+      "Bash(powershell *Invoke-Sqlcmd*)",
+      "Bash(osql *)",
+      "Bash(isql *)",
+      "Bash(psql *)",
+      "Bash(psql)",
+      "Bash(pg_dump *)",
+      "Bash(mysql *)",
+      "Bash(mysql)",
+      "Bash(mysqldump *)",
+      "Bash(sqlite3 *)",
+      "Bash(sqlite3)",
+      "Bash(mongosh *)",
+      "Bash(mongo *)",
+      "Bash(mongoexport *)",
+      "Bash(redis-cli *)",
+      "Bash(duckdb *)",
+
+      "Bash(sf data *)",
+      "Bash(sf apex run*)",
+      "Bash(sf apex tail*)",
+      "Bash(sf org open*)",
+      "Bash(sf api request*)",
+      "Bash(sfdx force:data:*)",
+      "Bash(sfdx force:apex:execute*)",
+      "Bash(sfdx data *)",
+
+      "mcp__*sql*",
+      "mcp__*postgres*",
+      "mcp__*mongo*",
+      "mcp__*database*",
+      "mcp__*jupyter*",
+      "mcp__*notebook*",
+      "mcp__*salesforce*"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/block-notebook-outputs.py"
+          }
+        ]
+      }
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "deniedDomains": [
+        "192.168.1.4"
+      ]
+    },
+    "credentials": {
+      "envVars": [
+        { "name": "DATABASE_URL", "mode": "deny" },
+        { "name": "SQLALCHEMY_DATABASE_URI", "mode": "deny" },
+        { "name": "DB_CONNECTION_STRING", "mode": "deny" },
+        { "name": "DB_PASSWORD", "mode": "deny" }
+      ]
+    }
+  }
+}
