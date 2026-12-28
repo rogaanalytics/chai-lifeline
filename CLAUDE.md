@@ -50,10 +50,11 @@ Claude's job is to **write** the SQL and pandas code. The user runs it and looks
 | `table_scope_v2.ipynb` | Sizing: how many rows of each table are in scope for the migration. |
 | `account_cleanup.ipynb` | Decides which accounts are "active" and exports the clean / flagged account lists. |
 | `pre_mirgration_queries.ipynb` | Data-quality checks on individuals vs accounts (names) and on phones/emails (`tTEL`). (The filename typo is intentional; keep it.) |
+| `Telephone_cleanup.ipynb` | Cleans `tTEL` (phones and emails) for accounts with a non-deleted pledge or payment since 2022-01-01. |
 | `associations_occasions_cleanup.ipynb` | Full review of associations (tags), association groups, occasions and their links. |
 | `occasions.ipynb` | Setup only, no checks yet. Occasion work currently lives in `associations_occasions_cleanup.ipynb`. |
 | `db.py` | Shared connection helpers for Admire and SalesforceStaging, imported by every notebook. |
-| `requirements.txt` | `pandas`, `sqlalchemy`, `pyodbc`, `python-dotenv`, `nbstripout` |
+| `requirements.txt` | `pandas`, `sqlalchemy`, `pyodbc`, `python-dotenv`, `nbstripout`, `phonenumbers` |
 | `.env` | DB connection settings (`SERVER`, `SQL_USER`, `SQL_PASSWORD`). **Off limits.** |
 
 Notebooks that have outputs can't be read by Claude. See **Progress so far** below for what each one does.
@@ -176,6 +177,15 @@ not read them).
   Cell 2, Email, ... Accounts with more than 10 TEL rows are listed for review.
 - Open: some `tTEL` column names are marked as guesses; the end of the notebook has one-off spot
   checks on individual accounts.
+
+### `Telephone_cleanup.ipynb`: phones and emails for active accounts
+- "Active" here is narrower than in `account_cleanup`: not deleted, with a non-deleted pledge or
+  payment since `2022-01-01`. Anonymous and merged accounts are still included.
+- Steps: set aside inactive and blank rows; sort into phone / email / website (the value wins over
+  `TEL_Type`); validate phones (no country code = US/Canada) and emails; drop websites.
+- Results (in memory, optional CSV export): `clean_phones`, `clean_emails` and `needs_review` (with
+  `issue` and `suggested`). Duplicates are marked with `is_duplicate`, not removed.
+- Open: review `needs_review`, decide on duplicates, then load to SalesforceStaging.
 
 ### `associations_occasions_cleanup.ipynb`: associations and occasions
 Goal: map every kind of association and occasion to the right Salesforce object/field. It has

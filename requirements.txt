@@ -3,3 +3,4 @@ sqlalchemy
 pyodbc
 python-dotenv
 nbstripout
+phonenumbers
