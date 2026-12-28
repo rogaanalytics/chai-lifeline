@@ -51,6 +51,7 @@ Claude's job is to **write** the SQL and pandas code. The user runs it and looks
 | `account_cleanup.ipynb` | Decides which accounts are "active" and exports the clean / flagged account lists. |
 | `pre_mirgration_queries.ipynb` | Data-quality checks on individuals vs accounts (names) and on phones/emails (`tTEL`). (The filename typo is intentional; keep it.) |
 | `Telephone_cleanup.ipynb` | Cleans `tTEL` (phones and emails) for accounts with a non-deleted pledge or payment since 2022-01-01. |
+| `Address_cleanup.ipynb` | Cleans `tADR` for the same active accounts as `Telephone_cleanup`. US and non-US addresses are cleaned with different rules. |
 | `associations_occasions_cleanup.ipynb` | Full review of associations (tags), association groups, occasions and their links. |
 | `occasions.ipynb` | Setup only, no checks yet. Occasion work currently lives in `associations_occasions_cleanup.ipynb`. |
 | `db.py` | Shared connection helpers for Admire and SalesforceStaging, imported by every notebook. |
@@ -187,6 +188,21 @@ not read them).
   `issue` and `suggested`). Duplicates are marked with `is_duplicate`, not removed.
 - Open: review `needs_review`, decide on duplicates, then load to SalesforceStaging.
 
+### `Address_cleanup.ipynb`: addresses for active accounts
+- Same active accounts as `Telephone_cleanup`. `ADR_Country` is blank on about 85% of rows, so the
+  US / non-US / unclear split falls back on state and zip (`region_reason` says why).
+- US: street, case and state standardized, lost leading zeros restored, zip checked against state.
+  Non-US: only spacing tidied; country names standardized; postal codes checked for Canada, UK, Israel.
+- Results (in memory, optional CSV export): `clean_addresses` and `needs_review` (with `issue` and
+  `suggested`). `is_main` = `ACT_DefaultADR`; duplicates are marked, not removed.
+- Step 4b holds four rules agreed with the user, each recorded in `note`: accept old 5-digit Israel
+  postal codes; accept non-US with no postal code; fill a missing US state from the zip; treat an
+  unclear address as US if its city + zip appear on 2+ clean US addresses.
+- First run (before step 4b): about 96% clean. About 42% of clean addresses are on more than one
+  account, which may point to duplicate accounts.
+- Open: rerun with step 4b, review `needs_review`, look into shared addresses, then load to
+  SalesforceStaging.
+
 ### `associations_occasions_cleanup.ipynb`: associations and occasions
 Goal: map every kind of association and occasion to the right Salesforce object/field. It has
 numbered sections, and the markdown cell at the top explains the rules.
@@ -222,7 +238,6 @@ numbered sections, and the markdown cell at the top explains the rules.
 
 ### Not started
 - Deduplication of accounts and individuals (beyond `ACT_MergedTo` counts).
-- Addresses (`tADR`) cleaning: only counted so far.
 - Pledge / payment cleaning and the pre-cutoff summary fields.
 - Writing cleaned tables to SalesforceStaging and mapping them to Salesforce objects.
 
